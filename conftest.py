@@ -30,5 +30,5 @@ def registered_user(user_data):
 
     requests.delete(
         USER_URL,
-        headers={"Authorization": f"Bearer {access_token}" }
+        headers={"Authorization": access_token}
     )
