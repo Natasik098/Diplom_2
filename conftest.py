@@ -1,8 +1,8 @@
 import pytest
-import requests
 import uuid
 
 from data import REGISTER_URL, USER_URL
+from helpers import create_user, delete_user
 
 @pytest.fixture
 def user_data():
@@ -16,19 +16,14 @@ def user_data():
 
 @pytest.fixture
 def registered_user(user_data):
-    response = requests.post(REGISTER_URL, json=user_data)
-
-    assert response.status_code == 200
-    assert response.json()["success"] is True
-
-    access_token = response.json()["accessToken"]
+    response = create_user(user_data, REGISTER_URL)
+    access_token = response.json().get("accessToken")
 
     yield {
         "user_data": user_data,
-        "access_token": access_token
+        "access_token": access_token,
+        "response": response
     }
 
-    requests.delete(
-        USER_URL,
-        headers={"Authorization": access_token}
-    )
+    if access_token:
+        delete_user(USER_URL, access_token)

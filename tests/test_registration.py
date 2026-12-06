@@ -1,27 +1,20 @@
 import requests
 import allure
 
-from data import REGISTER_URL, USER_URL
+from data import REGISTER_URL
 
 class TestRegistration:
 
     @allure.title("Успешная регистрация нового пользователя")
-    def test_create_user_success(self, user_data):
-        with allure.step("Отправить запрос на регистрацию"):
-            response = requests.post(REGISTER_URL, json=user_data)
+    def test_create_user_success(self, registered_user):
+        response = registered_user["response"]
+        user_data = registered_user["user_data"]
 
         with allure.step("Проверить успешную регистрацию"):
             assert response.status_code == 200
             assert response.json()["success"] is True
             assert response.json()["user"]["email"] == user_data["email"]
             assert response.json()["user"]["name"] == user_data["name"]
-
-        with allure.step("Удалить созданного пользователя"):
-            access_token = response.json()["accessToken"]
-            requests.delete(
-                USER_URL,
-                headers={"Authorization": f"Bearer {access_token}"}
-            )
 
     @allure.title("Регистрация уже существующего пользователя")
     def test_create_existing_user(self, registered_user):
